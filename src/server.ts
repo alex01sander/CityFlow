@@ -2,12 +2,14 @@ import express from 'express';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db';
 import storeRoutes from './routes/store.routes';
+import zoneRoutes from './routes/zone.routes';
 
 dotenv.config();
 const app = express();
 app.use(express.json());
 
 app.use('/stores', storeRoutes);
+app.use('/zones', zoneRoutes);
 
 const PORT = process.env.PORT || 3000;
 connectDB().then(() => {
