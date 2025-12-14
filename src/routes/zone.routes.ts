@@ -5,6 +5,8 @@ import {
   getZoneById,
   updateZone,
   deleteZone,
+  getZonesContainsPoint,
+  getZonesNear,
 } from '../controllers/zone.controller';
 import { getDeliveryPointsByZone } from '../controllers/deliveryPoint.controller';
 
@@ -13,6 +15,10 @@ const router = Router();
 // Rotas de lista e criação
 router.get('/', getZones);
 router.post('/', createZone);
+
+// Rotas geoespaciais
+router.get('/contains', getZonesContainsPoint);
+router.get('/near', getZonesNear);
 
 // Listar pontos de entrega dentro de uma zona
 router.get('/:zoneId/delivery-points', getDeliveryPointsByZone);

@@ -318,3 +318,106 @@ export const deleteZone = async (req: Request, res: Response) => {
     });
   }
 };
+
+/**
+ * GET /zones/contains?lng=&lat= - Encontrar zonas que cobrem um ponto
+ */
+export const getZonesContainsPoint = async (req: Request, res: Response) => {
+  try {
+    const lng = parseFloat(req.query.lng as string);
+    const lat = parseFloat(req.query.lat as string);
+
+    if (isNaN(lng) || isNaN(lat)) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'lng and lat must be valid numbers.', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    const point = { type: 'Point', coordinates: [lng, lat] };
+
+    const zones = await ZoneModel.find({ polygon: { $geoIntersects: { $geometry: point } } }).populate('ownerStoreId', 'name category');
+
+    return res.status(200).json({ success: true, data: zones });
+  } catch (err: any) {
+    console.error('Get zones contains point error:', err);
+    return res.status(500).json({
+      success: false,
+      error: { message: err.message || 'Internal server error', code: 'INTERNAL_ERROR' },
+    });
+  }
+};
+
+/**
+ * GET /zones/near?lng=&lat=&distance= - Encontrar zonas a uma certa distância (em metros)
+ */
+export const getZonesNear = async (req: Request, res: Response) => {
+  try {
+    const lng = parseFloat(req.query.lng as string);
+    const lat = parseFloat(req.query.lat as string);
+    const distance = parseFloat(req.query.distance as string);
+
+    if (isNaN(lng) || isNaN(lat) || isNaN(distance)) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'lng, lat, and distance must be valid numbers.', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    if (distance < 0) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Distance must be positive.', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    const point = { type: 'Point', coordinates: [lng, lat] };
+
+    const zones = await ZoneModel.aggregate([
+      {
+        $geoNear: {
+          near: point,
+          distanceField: 'distance',
+          maxDistance: distance,
+          spherical: true,
+        },
+      },
+      {
+        $lookup: {
+          from: 'stores',
+          localField: 'ownerStoreId',
+          foreignField: '_id',
+          as: 'ownerStoreId',
+        },
+      },
+      {
+        $unwind: {
+          path: '$ownerStoreId',
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+    ]);
+
+    return res.status(200).json({ success: true, data: zones });
+  } catch (err: any) {
+    console.error('Get zones near error:', err);
+    return res.status(500).json({
+      success: false,
+      error: { message: err.message || 'Internal server error', code: 'INTERNAL_ERROR' },
+    });
+  }
+};

@@ -298,3 +298,69 @@ export const deleteStore = async (req: Request, res: Response) => {
     });
   }
 };
+
+
+/**
+ * GET /stores/near?lng=&lat=&radius= - Encontrar lojas num raio (em metros)
+ */
+export const getStoresNear = async (req: Request, res: Response) => {
+  try {
+    const lng = parseFloat(req.query.lng as string);
+    const lat = parseFloat(req.query.lat as string);
+    const radius = parseFloat(req.query.radius as string);
+
+    if (isNaN(lng) || isNaN(lat) || isNaN(radius)) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'lng, lat, and radius must be valid numbers.', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    if (radius < 0) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Radius must be positive.', code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    const point = { type: 'Point', coordinates: [lng, lat] };
+
+    const stores = await StoreModel.aggregate([
+      {
+        $geoNear: {
+          near: point,
+          distanceField: 'distance',
+          maxDistance: radius,
+          spherical: true,
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          name: 1,
+          category: 1,
+          address: 1,
+          location: 1,
+          distance: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      },
+    ]);
+
+    return res.status(200).json({ success: true, data: stores });
+  } catch (err: any) {
+    console.error('Get stores near error:', err);
+    return res.status(500).json({
+      success: false,
+      error: { message: err.message || 'Internal server error', code: 'INTERNAL_ERROR' },
+    });
+  }
+};
