@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { StoreModel } from '../models/store.model';
 import { geocodeAddressToCoords, reverseGeocodeCoordsToAddress } from '../services/geocoding.stub';
+import { toPoint } from '../utils/geo';
 
 /**
  * Helper: Valida se address XOR location está presente
@@ -332,12 +333,12 @@ export const getStoresNear = async (req: Request, res: Response) => {
       });
     }
 
-    const point = { type: 'Point', coordinates: [lng, lat] };
+    const point = toPoint(lng, lat);
 
     const stores = await StoreModel.aggregate([
       {
         $geoNear: {
-          near: point as any,
+          near: point,
           distanceField: 'distance',
           maxDistance: radius,
           spherical: true,

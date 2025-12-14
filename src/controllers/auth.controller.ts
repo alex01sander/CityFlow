@@ -65,7 +65,12 @@ export const login = async (req: Request, res: Response) => {
         .status(401)
         .json({ success: false, error: { message: 'Invalid credentials', code: 'UNAUTHORIZED' } });
 
-    const token = jwt.sign({ id: user._id, email: user.email, storeId: user.storeId }, JWT_SECRET, {
+    const payload = {
+      id: String(user._id),
+      email: user.email,
+      storeId: user.storeId ? String(user.storeId) : undefined,
+    };
+    const token = jwt.sign(payload as unknown as object, JWT_SECRET as unknown as jwt.Secret, {
       expiresIn: JWT_EXPIRES_IN,
     });
 
@@ -81,7 +86,7 @@ export const login = async (req: Request, res: Response) => {
 
 export const me = async (req: Request, res: Response) => {
   try {
-    const user = (req as any).user;
+    const user = req.user;
     if (!user)
       return res
         .status(401)

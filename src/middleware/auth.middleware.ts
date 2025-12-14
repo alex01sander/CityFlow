@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { JwtPayload } from 'jsonwebtoken';
 import dotenv from 'dotenv';
+import { TokenPayload } from '../types/auth';
 
 dotenv.config();
 
@@ -10,27 +11,33 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res
-        .status(401)
-        .json({
-          success: false,
-          error: { message: 'Authorization header missing or malformed', code: 'UNAUTHORIZED' },
-        });
+      return res.status(401).json({
+        success: false,
+        error: { message: 'Authorization header missing or malformed', code: 'UNAUTHORIZED' },
+      });
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload | TokenPayload;
 
-    // attach user info to request
-    (req as any).user = { id: decoded.id, email: decoded.email, storeId: decoded.storeId };
+    // Normalize decoded into TokenPayload
+    const user: TokenPayload = {
+      id: (decoded as any).id
+        ? String((decoded as any).id)
+        : String((decoded as JwtPayload).sub || ''),
+      email: (decoded as any).email || '',
+      storeId: (decoded as any).storeId || undefined,
+      iat: (decoded as JwtPayload).iat,
+      exp: (decoded as JwtPayload).exp,
+    };
+
+    req.user = user;
 
     next();
   } catch (err: any) {
-    return res
-      .status(401)
-      .json({
-        success: false,
-        error: { message: 'Invalid or expired token', code: 'UNAUTHORIZED' },
-      });
+    return res.status(401).json({
+      success: false,
+      error: { message: 'Invalid or expired token', code: 'UNAUTHORIZED' },
+    });
   }
 };

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { ZoneModel } from '../models/zone.model';
 import { StoreModel } from '../models/store.model';
+import { toPoint } from '../utils/geo';
 
 /**
  * Helper: Valida se um polígono GeoJSON é válido
@@ -112,7 +113,7 @@ export const createZone = async (req: Request, res: Response) => {
     }
 
     // If authenticated and user has a storeId, ensure they own the zone
-    const user = (req as any).user;
+    const user = req.user;
     if (user && user.storeId) {
       const userStoreId = user.storeId.toString ? user.storeId.toString() : String(user.storeId);
       if (userStoreId !== String(ownerStoreId)) {
@@ -411,12 +412,12 @@ export const getZonesNear = async (req: Request, res: Response) => {
       });
     }
 
-    const point = { type: 'Point', coordinates: [lng, lat] };
+    const point = toPoint(lng, lat);
 
     const zones = await ZoneModel.aggregate([
       {
         $geoNear: {
-          near: point as any,
+          near: point,
           distanceField: 'distance',
           maxDistance: distance,
           spherical: true,

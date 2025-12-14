@@ -34,19 +34,17 @@ export const createDeliveryPoint = async (req: Request, res: Response) => {
     }
 
     // If authenticated and user has a storeId, ensure they own the delivery point's store
-    const user = (req as any).user;
+    const user = req.user;
     if (user && user.storeId) {
       const userStoreId = user.storeId.toString ? user.storeId.toString() : String(user.storeId);
       if (userStoreId !== String(storeId)) {
-        return res
-          .status(403)
-          .json({
-            success: false,
-            error: {
-              message: 'Forbidden: user does not own the specified store',
-              code: 'FORBIDDEN',
-            },
-          });
+        return res.status(403).json({
+          success: false,
+          error: {
+            message: 'Forbidden: user does not own the specified store',
+            code: 'FORBIDDEN',
+          },
+        });
       }
     }
 
