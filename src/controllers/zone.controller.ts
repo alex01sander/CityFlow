@@ -111,6 +111,21 @@ export const createZone = async (req: Request, res: Response) => {
       });
     }
 
+    // If authenticated and user has a storeId, ensure they own the zone
+    const user = (req as any).user;
+    if (user && user.storeId) {
+      const userStoreId = user.storeId.toString ? user.storeId.toString() : String(user.storeId);
+      if (userStoreId !== String(ownerStoreId)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            message: 'Forbidden: user does not own the specified store',
+            code: 'FORBIDDEN',
+          },
+        });
+      }
+    }
+
     // Criar zona
     const created = await ZoneModel.create({
       name,
@@ -337,13 +352,18 @@ export const getZonesContainsPoint = async (req: Request, res: Response) => {
     if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+        error: {
+          message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].',
+          code: 'VALIDATION_ERROR',
+        },
       });
     }
 
     const point = { type: 'Point', coordinates: [lng, lat] };
 
-    const zones = await ZoneModel.find({ polygon: { $geoIntersects: { $geometry: point } } }).populate('ownerStoreId', 'name category');
+    const zones = await ZoneModel.find({
+      polygon: { $geoIntersects: { $geometry: point } },
+    }).populate('ownerStoreId', 'name category');
 
     return res.status(200).json({ success: true, data: zones });
   } catch (err: any) {
@@ -367,14 +387,20 @@ export const getZonesNear = async (req: Request, res: Response) => {
     if (isNaN(lng) || isNaN(lat) || isNaN(distance)) {
       return res.status(400).json({
         success: false,
-        error: { message: 'lng, lat, and distance must be valid numbers.', code: 'VALIDATION_ERROR' },
+        error: {
+          message: 'lng, lat, and distance must be valid numbers.',
+          code: 'VALIDATION_ERROR',
+        },
       });
     }
 
     if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+        error: {
+          message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].',
+          code: 'VALIDATION_ERROR',
+        },
       });
     }
 
@@ -390,7 +416,7 @@ export const getZonesNear = async (req: Request, res: Response) => {
     const zones = await ZoneModel.aggregate([
       {
         $geoNear: {
-          near: point,
+          near: point as any,
           distanceField: 'distance',
           maxDistance: distance,
           spherical: true,

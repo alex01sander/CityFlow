@@ -299,7 +299,6 @@ export const deleteStore = async (req: Request, res: Response) => {
   }
 };
 
-
 /**
  * GET /stores/near?lng=&lat=&radius= - Encontrar lojas num raio (em metros)
  */
@@ -319,7 +318,10 @@ export const getStoresNear = async (req: Request, res: Response) => {
     if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].', code: 'VALIDATION_ERROR' },
+        error: {
+          message: 'Invalid coordinates: lng in [-180,180], lat in [-90,90].',
+          code: 'VALIDATION_ERROR',
+        },
       });
     }
 
@@ -335,7 +337,7 @@ export const getStoresNear = async (req: Request, res: Response) => {
     const stores = await StoreModel.aggregate([
       {
         $geoNear: {
-          near: point,
+          near: point as any,
           distanceField: 'distance',
           maxDistance: radius,
           spherical: true,
