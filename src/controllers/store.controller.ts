@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { StoreModel } from '../models/store.model';
-import { geocodeAddressToCoords, reverseGeocodeCoordsToAddress } from '../services/geocoding.stub';
+import { geocodeAddressToCoords, reverseGeocodeCoordsToAddress } from '../services/geocoding';
 import { toPoint } from '../utils/geo';
 
 /**
