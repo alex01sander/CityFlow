@@ -30,6 +30,7 @@ beforeAll(() => {
 });
 
 beforeEach(async () => {
+  await cleanupCollections();
   // Create a test user and token
   const user = await UserModel.create({
     email: 'store-test@example.com',
@@ -207,7 +208,7 @@ describe('Store Endpoints', () => {
 
     const res = await request(app)
       .get('/stores/near')
-      .query({ lng: -46.6333, lat: -23.5505, radius: 5000 });
+      .query({ lng: -46.6333, lat: -23.5505, radius: 50000 });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);

@@ -15,7 +15,7 @@ beforeAll(() => {
   app.get('/auth/me', authMiddleware, me);
 });
 
-afterEach(async () => {
+beforeEach(async () => {
   await cleanupCollections();
 });
 
