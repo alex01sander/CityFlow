@@ -1,9 +1,9 @@
 import request from 'supertest';
 import express, { Express } from 'express';
-import { authMiddleware } from '../src/middleware/auth.middleware';
-import { register, login, me } from '../src/controllers/auth.controller';
-import { UserModel } from '../src/models/user.model';
-import { cleanupCollections } from './setup';
+import { authMiddleware } from '../../src/middleware/auth.middleware';
+import { register, login, me } from '../../src/controllers/auth.controller';
+import { UserModel } from '../../src/models/user.model';
+import { cleanupCollections } from '../setup';
 
 let app: Express;
 
@@ -16,6 +16,10 @@ beforeAll(() => {
 });
 
 beforeEach(async () => {
+  await cleanupCollections();
+});
+
+afterEach(async () => {
   await cleanupCollections();
 });
 

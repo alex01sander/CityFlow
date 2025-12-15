@@ -1,6 +1,6 @@
 import request from 'supertest';
 import express, { Express } from 'express';
-import { authMiddleware } from '../src/middleware/auth.middleware';
+import { authMiddleware } from '../../src/middleware/auth.middleware';
 import {
   createDeliveryPoint,
   getDeliveryPoints,
@@ -8,12 +8,12 @@ import {
   updateDeliveryPoint,
   deleteDeliveryPoint,
   getDeliveryPointsByZone,
-} from '../src/controllers/deliveryPoint.controller';
-import { StoreModel } from '../src/models/store.model';
-import { ZoneModel } from '../src/models/zone.model';
-import { DeliveryPointModel } from '../src/models/deliveryPoint.model';
-import { cleanupCollections } from './setup';
-import { UserModel } from '../src/models/user.model';
+} from '../../src/controllers/deliveryPoint.controller';
+import { StoreModel } from '../../src/models/store.model';
+import { ZoneModel } from '../../src/models/zone.model';
+import { DeliveryPointModel } from '../../src/models/deliveryPoint.model';
+import { cleanupCollections } from '../setup';
+import { UserModel } from '../../src/models/user.model';
 import jwt from 'jsonwebtoken';
 
 let app: Express;
@@ -35,16 +35,14 @@ beforeAll(() => {
 beforeEach(async () => {
   await cleanupCollections();
 
-  // Create a test store
   const store = await StoreModel.create({
-    name: 'Test Store',
+    name: `Test Store ${Date.now()}`,
     category: 'food',
     address: 'Test Address',
     location: { type: 'Point', coordinates: [-46.6, -23.5] },
   });
   storeId = store._id.toString();
 
-  // Create a test zone
   const polygon = {
     type: 'Polygon',
     coordinates: [
@@ -65,9 +63,8 @@ beforeEach(async () => {
   });
   zoneId = (zone as any)._id.toString();
 
-  // Create a test user with storeId
   const user = await UserModel.create({
-    email: 'dp-test@example.com',
+    email: `dp-test-${Date.now()}@example.com`,
     passwordHash: 'fake-hash',
     storeId: storeId,
   });
@@ -113,9 +110,8 @@ describe('DeliveryPoint Endpoints', () => {
   });
 
   it('should reject creation if user does not own the store', async () => {
-    // Create another store
     const otherStore = await StoreModel.create({
-      name: 'Other Store',
+      name: `Other Store ${Date.now()}`,
       category: 'retail',
       address: 'Other Address',
       location: { type: 'Point', coordinates: [-46.4, -23.3] },
@@ -216,14 +212,13 @@ describe('DeliveryPoint Endpoints', () => {
   });
 
   it('should get delivery points by zone', async () => {
-    // Create a delivery point inside the zone
     await request(app)
       .post('/delivery-points')
       .set('Authorization', `Bearer ${authToken}`)
       .send({
         identifier: 'DP-ZONE-1',
         storeId: storeId,
-        location: { coordinates: [-46.6, -23.5] }, // inside zone polygon
+        location: { coordinates: [-46.6, -23.5] },
       });
 
     const res = await request(app).get(`/zones/${zoneId}/delivery-points`);

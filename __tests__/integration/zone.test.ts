@@ -1,16 +1,16 @@
 import request from 'supertest';
 import express, { Express } from 'express';
-import { authMiddleware } from '../src/middleware/auth.middleware';
+import { authMiddleware } from '../../src/middleware/auth.middleware';
 import {
   createZone,
   getZones,
   getZoneById,
   updateZone,
   deleteZone,
-} from '../src/controllers/zone.controller';
-import { StoreModel } from '../src/models/store.model';
-import { cleanupCollections } from './setup';
-import { UserModel } from '../src/models/user.model';
+} from '../../src/controllers/zone.controller';
+import { StoreModel } from '../../src/models/store.model';
+import { cleanupCollections } from '../setup';
+import { UserModel } from '../../src/models/user.model';
 import jwt from 'jsonwebtoken';
 
 let app: Express;
@@ -31,7 +31,7 @@ beforeEach(async () => {
   await cleanupCollections();
 
   const store = await StoreModel.create({
-    name: 'Test Store',
+    name: `Test Store ${Date.now()}`,
     category: 'food',
     address: 'Test Address',
     location: { type: 'Point', coordinates: [-46.6, -23.5] },
@@ -39,7 +39,7 @@ beforeEach(async () => {
   storeId = (store as any)._id.toString();
 
   const user = await UserModel.create({
-    email: 'zone-test@example.com',
+    email: `zone-test-${Date.now()}@example.com`,
     passwordHash: 'fake-hash',
     storeId: storeId,
   });

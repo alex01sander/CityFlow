@@ -8,4 +8,5 @@ export default {
   coveragePathIgnorePatterns: ['/node_modules/', '/dist/'],
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.ts'],
   testTimeout: 30000,
+  maxWorkers: 1,
 };

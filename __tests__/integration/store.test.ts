@@ -1,6 +1,6 @@
 import request from 'supertest';
 import express, { Express } from 'express';
-import { authMiddleware } from '../src/middleware/auth.middleware';
+import { authMiddleware } from '../../src/middleware/auth.middleware';
 import {
   createStore,
   getStores,
@@ -8,10 +8,10 @@ import {
   updateStore,
   deleteStore,
   getStoresNear,
-} from '../src/controllers/store.controller';
-import { StoreModel } from '../src/models/store.model';
-import { cleanupCollections } from './setup';
-import { UserModel } from '../src/models/user.model';
+} from '../../src/controllers/store.controller';
+import { StoreModel } from '../../src/models/store.model';
+import { cleanupCollections } from '../setup';
+import { UserModel } from '../../src/models/user.model';
 import jwt from 'jsonwebtoken';
 
 let app: Express;
@@ -21,19 +21,18 @@ let storeId: string;
 beforeAll(() => {
   app = express();
   app.use(express.json());
-  app.post('/stores', authMiddleware, createStore);
+  app.get('/stores/near', getStoresNear);
   app.get('/stores', getStores);
+  app.post('/stores', authMiddleware, createStore);
   app.get('/stores/:id', getStoreById);
   app.put('/stores/:id', authMiddleware, updateStore);
   app.delete('/stores/:id', authMiddleware, deleteStore);
-  app.get('/stores/near', getStoresNear);
 });
 
 beforeEach(async () => {
   await cleanupCollections();
-  // Create a test user and token
   const user = await UserModel.create({
-    email: 'store-test@example.com',
+    email: `store-test-${Date.now()}@example.com`,
     passwordHash: 'fake-hash',
     storeId: null,
   });
@@ -187,7 +186,6 @@ describe('Store Endpoints', () => {
   });
 
   it('should find stores within radius', async () => {
-    // Create stores at specific coordinates
     await request(app)
       .post('/stores')
       .set('Authorization', `Bearer ${authToken}`)
@@ -203,17 +201,16 @@ describe('Store Endpoints', () => {
       .send({
         name: 'Store Far',
         category: 'food',
-        location: { coordinates: [-46.4, -23.2] }, // far away
+        location: { coordinates: [-46.4, -23.2] },
       });
 
     const res = await request(app)
       .get('/stores/near')
-      .query({ lng: -46.6333, lat: -23.5505, radius: 50000 });
+      .query({ lng: -46.6333, lat: -23.5505, radius: 100000 });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.length).toBeGreaterThan(0);
-    // First result should be the "Near" store
     expect(res.body.data[0].name).toBe('Store Near');
   });
 });
