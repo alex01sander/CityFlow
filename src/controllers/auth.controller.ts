@@ -70,9 +70,9 @@ export const login = async (req: Request, res: Response) => {
       email: user.email,
       storeId: user.storeId ? String(user.storeId) : undefined,
     };
-    const token = jwt.sign(payload as unknown as object, JWT_SECRET as unknown as jwt.Secret, {
+    const token = jwt.sign(payload, JWT_SECRET, {
       expiresIn: JWT_EXPIRES_IN,
-    });
+    } as any);
 
     return res.status(200).json({ success: true, data: { token } });
   } catch (err: any) {
