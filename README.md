@@ -1,323 +1,261 @@
 # CityFlow API
 
-Uma API robusta para gerenciamento de lojas, zonas de entrega e pontos de entrega com suporte a geolocalização.
+CityFlow API é uma API simples para gerenciamento de lojas, zonas de entrega e pontos de entrega com suporte a geolocalização e consultas geoespaciais.
 
-## 📋 Índice
+## Índice
 
-- [Instalação](#instalação)
-- [Configuração](#configuração)
-- [Rodar o Projeto](#rodar-o-projeto)
-- [Testes](#testes)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [API Endpoints](#api-endpoints)
+- Instalação
+- Configuração
+- Execução
+- Testes
+- Estrutura do Projeto
+- API Overview
+- Modelos de Dados
+- Swagger
+- Geocoding
+- Troubleshooting
+- Licença
 
-## 🚀 Instalação
+## Instalação
 
-### Pré-requisitos
-
-- Node.js >= 16
+Pré-requisitos:
+- Node.js >= 18
 - Docker e Docker Compose
-- npm ou yarn
+- Git e npm
 
-### Passos
-
-1. Clone o repositório:
-
+Passos:
+1) Clonar o repositório:
 ```bash
-git clone <repository>
+git clone <repository-url>
+```
+
+2) Acessar a pasta:
+```bash
 cd cityflow-api
 ```
 
-2. Instale as dependências:
-
+3) Instalar dependências:
 ```bash
 npm install
 ```
 
-3. Configure as variáveis de ambiente:
-
+4) Copiar variáveis de ambiente (Windows CMD):
 ```bash
-cp src/.env.example .env
+copy src\.env.example .env
 ```
 
-4. Inicie o MongoDB usando Docker:
-
+5) Iniciar o MongoDB com Docker:
 ```bash
 docker-compose up -d
 ```
 
-## ⚙️ Configuração
+## Configuração
 
-### Variáveis de Ambiente (.env)
-
-```env
+Arquivo .env (exemplo):
+```plaintext
 MONGO_URI=mongodb://root:postgres@localhost:27017/admin
 JWT_SECRET=dev-secret
 JWT_EXPIRES_IN=1h
 PORT=3000
+
+# Geocoding (opcional)
+USE_REAL_GEOCODING=false
+GOOGLE_MAPS_API_KEY=YOUR_API_KEY_HERE
 ```
 
-### Credenciais Docker
+Notas:
+- Não faça commit de secrets reais. Use GitHub Actions Secrets ou variáveis de ambiente do provedor.
+- Para habilitar geocoding real no CI, defina USE_REAL_GEOCODING=true e GOOGLE_MAPS_API_KEY nos secrets do repositório.
 
-- **MongoDB Root User**: root
-- **MongoDB Root Password**: postgres
-- **Database Port**: 27017
+## Execução
 
-## 🏃 Rodar o Projeto
-
-### Desenvolvimento
-
+Ambiente de desenvolvimento:
 ```bash
 npm run dev
 ```
 
-O servidor estará disponível em `http://localhost:3000`
-
-### Build
-
+Build:
 ```bash
 npm run build
 ```
 
-### Produção
-
+Produção:
 ```bash
 npm start
 ```
 
-### Lint
-
+Lint:
 ```bash
 npm run lint
 ```
 
-### Formatação de Código
-
+Formatar código:
 ```bash
 npm run format
 ```
 
-## 🧪 Testes
+Servidor:
+- URL base: http://localhost:3000
+- Swagger UI: http://localhost:3000/api/docs
 
-A estrutura de testes foi reorganizada em pastas separadas para melhor clareza:
+## Testes
 
-### Estrutura de Testes
-
-```
-__tests__/
-├── integration/          # Testes de integração (API endpoints)
-│   ├── auth.test.ts
-│   ├── store.test.ts
-│   ├── zone.test.ts
-│   └── deliveryPoint.test.ts
-├── unit/                # Testes unitários (futuros)
-└── setup.ts            # Configuração global dos testes
-```
-
-### Executar Testes
-
-**Todos os testes:**
-
+Executar todos os testes:
 ```bash
 npm test
 ```
 
-**Teste específico:**
-
-```bash
-npm test -- __tests__/integration/auth.test.ts
-```
-
-**Com cobertura:**
-
+Gerar cobertura:
 ```bash
 npm test -- --coverage
 ```
 
-### Status dos Testes
+Notas:
+- Testes de integração utilizam MongoDB via Docker.
+- Jest está configurado com `maxWorkers: 1` para evitar interferência entre suites.
 
-✅ **Auth Endpoints**: 7/7 testes passando
-✅ **Store Endpoints**: 8/8 testes passando  
-✅ **Zone Endpoints**: 5/5 testes passando
-✅ **DeliveryPoint Endpoints**: 8/8 testes passando
+## Estrutura do Projeto
 
-**Total: 28/28 testes passando** ✅
-
-### Notas Importantes sobre Testes
-
-- Os testes usam `maxWorkers: 1` no Jest para evitar interferências entre test suites
-- Cada teste executa `beforeEach` com `cleanupCollections()` para garantir isolamento
-- Emails e nomes de recursos incluem timestamps para evitar conflitos de duplicação
-- Os testes conectam a um banco MongoDB real (não em memória)
-
-## 📦 Estrutura do Projeto
-
-```
+```plaintext
 src/
-├── server.ts              # Entrada principal da aplicação
+├── server.ts
 ├── config/
-│   └── db.ts             # Configuração do MongoDB
-├── controllers/           # Controllers dos endpoints
+│   └── db.ts
+├── controllers/
 │   ├── auth.controller.ts
 │   ├── store.controller.ts
 │   ├── zone.controller.ts
 │   └── deliveryPoint.controller.ts
-├── middleware/           # Middlewares Express
-│   └── auth.middleware.ts
-├── models/              # Modelos Mongoose
+├── middleware/
+│   ├── auth.middleware.ts
+│   └── validate.middleware.ts
+├── models/
 │   ├── user.model.ts
 │   ├── store.model.ts
 │   ├── zone.model.ts
 │   └── deliveryPoint.model.ts
-├── routes/              # Rotas Express
+├── routes/
 │   ├── auth.routes.ts
 │   ├── store.routes.ts
 │   ├── zone.routes.ts
 │   └── deliveryPoint.routes.ts
-├── services/            # Serviços
-│   └── geocoding.stub.ts
-├── types/               # Tipos TypeScript
-│   ├── auth.ts
-│   └── express.d.ts
-└── utils/               # Utilitários
+├── schemas/
+│   └── index.ts
+├── services/
+│   ├── geocoding.real.ts
+│   ├── geocoding.stub.ts
+│   └── geocoding.ts
+├── swagger/
+│   ├── config.ts
+│   └── index.ts
+└── utils/
     └── geo.ts
 ```
 
-## 🔌 API Endpoints
+## API Overview
 
-### Autenticação
+Autenticação (JWT):
+- POST /auth/register
+- POST /auth/login
+- GET /auth/me
 
-- `POST /auth/register` - Registrar novo usuário
-- `POST /auth/login` - Login de usuário
-- `GET /auth/me` - Obter dados do usuário autenticado
+Stores:
+- POST /stores (auth)
+- GET /stores
+- GET /stores/:id
+- PUT /stores/:id (auth)
+- DELETE /stores/:id (auth)
+- GET /stores/near (consulta por raio)
 
-### Lojas (Stores)
+Zones:
+- POST /zones (auth)
+- GET /zones
+- GET /zones/:id
+- PUT /zones/:id (auth)
+- DELETE /zones/:id (auth)
+- GET /zones/contains (ponto dentro de zonas)
+- GET /zones/near (zonas próximas)
 
-- `POST /stores` - Criar loja (requer autenticação)
-- `GET /stores` - Listar lojas com paginação
-- `GET /stores/:id` - Obter loja por ID
-- `PUT /stores/:id` - Atualizar loja (requer autenticação)
-- `DELETE /stores/:id` - Deletar loja (requer autenticação)
-- `GET /stores/near` - Encontrar lojas dentro de um raio
+Delivery Points:
+- POST /delivery-points (auth)
+- GET /delivery-points
+- GET /delivery-points/:id
+- PUT /delivery-points/:id (auth)
+- DELETE /delivery-points/:id (auth)
+- GET /zones/:zoneId/delivery-points (listar pontos na zona)
 
-### Zonas (Zones)
+## Modelos de Dados (simplificado)
 
-- `POST /zones` - Criar zona (requer autenticação)
-- `GET /zones` - Listar zonas com paginação
-- `GET /zones/:id` - Obter zona por ID
-- `PUT /zones/:id` - Atualizar zona (requer autenticação)
-- `DELETE /zones/:id` - Deletar zona (requer autenticação)
-- `GET /zones/contains` - Encontrar zonas que contêm um ponto
-- `GET /zones/near` - Encontrar zonas próximas
+User:
+```plaintext
+email: string
+passwordHash: string
+storeId?: ObjectId
+timestamps
+```
 
-### Pontos de Entrega (DeliveryPoints)
+Store:
+```plaintext
+name: string
+category: string
+address?: string
+location: { type: 'Point', coordinates: [lng, lat] }
+timestamps
+```
 
-- `POST /delivery-points` - Criar ponto de entrega (requer autenticação)
-- `GET /delivery-points` - Listar pontos de entrega com paginação
-- `GET /delivery-points/:id` - Obter ponto de entrega por ID
-- `PUT /delivery-points/:id` - Atualizar ponto de entrega (requer autenticação)
-- `DELETE /delivery-points/:id` - Deletar ponto de entrega (requer autenticação)
-- `GET /zones/:zoneId/delivery-points` - Listar pontos dentro de uma zona
+Zone:
+```plaintext
+name: string
+polygon: { type: 'Polygon', coordinates: number[][][] }
+ownerStoreId: ObjectId
+timestamps
+```
 
-## 🔒 Autenticação
+DeliveryPoint:
+```plaintext
+identifier: string
+location: { type: 'Point', coordinates: [lng, lat] }
+description?: string
+storeId: ObjectId
+timestamps
+```
 
-A API usa JWT (JSON Web Tokens) para autenticação. Inclua o token no header:
+## Swagger
 
+Swagger UI está disponível em:
 ```bash
-Authorization: Bearer <token>
+http://localhost:3000/api/docs
 ```
 
-## 🗂️ Modelos de Dados
+Os schemas e rotas estão documentados (Stores, Zones, DeliveryPoints, Auth, erros padrão).
 
-### User
+## Geocoding
 
-```typescript
-{
-  email: string (único)
-  passwordHash: string
-  storeId?: ObjectId (referência a Store)
-  createdAt: Date
-  updatedAt: Date
-}
-```
+O projeto suporta dois modos:
+- Stub (padrão): não realiza chamadas externas, respostas simuladas.
+- Real (opcional): utiliza Google Maps API via `@googlemaps/google-maps-services-js`.
 
-### Store
+Configuração:
+- Variáveis: `USE_REAL_GEOCODING` e `GOOGLE_MAPS_API_KEY`.
+- No CI, veja `.github/workflows/geocoding-example.yml` para exemplo de como definir secrets.
 
-```typescript
-{
-  name: string
-  category: string
-  address?: string
-  location: {
-    type: 'Point',
-    coordinates: [lng, lat]
-  }
-  createdAt: Date
-  updatedAt: Date
-}
-```
+## Troubleshooting
 
-### Zone
-
-```typescript
-{
-  name: string
-  polygon: {
-    type: 'Polygon',
-    coordinates: [[[lng, lat], ...]]
-  }
-  ownerStoreId: ObjectId (referência a Store)
-  createdAt: Date
-  updatedAt: Date
-}
-```
-
-### DeliveryPoint
-
-```typescript
-{
-  identifier: string
-  location: {
-    type: 'Point',
-    coordinates: [lng, lat]
-  }
-  description?: string
-  storeId: ObjectId (referência a Store)
-  createdAt: Date
-  updatedAt: Date
-}
-```
-
-## 🐛 Troubleshooting
-
-### MongoDB Connection Error
-
-Certifique-se de que o Docker está rodando:
-
+MongoDB não inicia:
 ```bash
 docker-compose up -d
 ```
 
-### Porta 27017 em Uso
+Porta 27017 em uso:
+- Ajuste a porta no `docker-compose.yml` ou feche o processo que utiliza a porta.
 
-Mude a porta no `docker-compose.yml` ou mate o processo:
+Erros de conexão:
+- Verifique `MONGO_URI` e se o container do Mongo está rodando.
 
-```bash
-lsof -ti:27017 | xargs kill -9
-```
-
-### Testes Falhando
-
-Limpe o banco de testes e execute novamente:
-
-```bash
-npm test
-```
-
-## 📄 Licença
+## Licença
 
 ISC
 
-## 👨‍💻 Autor
+## Autor
 
 CityFlow Team

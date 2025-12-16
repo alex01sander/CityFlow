@@ -3,6 +3,9 @@ import { isValidObjectId } from 'mongoose';
 import { StoreModel } from '../models/store.model';
 import { geocodeAddressToCoords, reverseGeocodeCoordsToAddress } from '../services/geocoding';
 import { toPoint } from '../utils/geo';
+// Add related models for cascade delete
+import { ZoneModel } from '../models/zone.model';
+import { DeliveryPointModel } from '../models/deliveryPoint.model';
 
 /**
  * Helper: Valida se address XOR location está presente
@@ -285,6 +288,10 @@ export const deleteStore = async (req: Request, res: Response) => {
         error: { message: 'Store not found.', code: 'NOT_FOUND' },
       });
     }
+
+    // Simple cascade delete (no transactions): remove related zones and delivery points
+    await ZoneModel.deleteMany({ ownerStoreId: id });
+    await DeliveryPointModel.deleteMany({ storeId: id });
 
     return res.status(200).json({
       success: true,

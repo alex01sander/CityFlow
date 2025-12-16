@@ -21,7 +21,7 @@ const router = Router();
  * @openapi
  * tags:
  *   - name: DeliveryPoints
- *     description: Pontos de entrega
+ *     description: Delivery points
  */
 
 /**
@@ -29,7 +29,7 @@ const router = Router();
  * /delivery-points:
  *   get:
  *     tags: [DeliveryPoints]
- *     summary: Listar pontos de entrega com paginação
+ *     summary: List delivery points with pagination
  *     parameters:
  *       - in: query
  *         name: page
@@ -39,10 +39,10 @@ const router = Router();
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Lista paginada de pontos
+ *         description: Paginated list of delivery points
  *   post:
  *     tags: [DeliveryPoints]
- *     summary: Criar ponto de entrega
+ *     summary: Create delivery point
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -53,7 +53,7 @@ const router = Router();
  *             $ref: '#/components/schemas/DeliveryPoint'
  *     responses:
  *       201:
- *         description: Ponto criado
+ *         description: Delivery point created
  */
 router.get('/', validate(PaginationSchema, 'query'), getDeliveryPoints);
 router.post('/', authMiddleware, validate(CreateDeliveryPointSchema, 'body'), createDeliveryPoint);
@@ -63,7 +63,7 @@ router.post('/', authMiddleware, validate(CreateDeliveryPointSchema, 'body'), cr
  * /delivery-points/{id}:
  *   get:
  *     tags: [DeliveryPoints]
- *     summary: Obter ponto por ID
+ *     summary: Get delivery point by ID
  *     parameters:
  *       - in: path
  *         name: id
@@ -71,10 +71,10 @@ router.post('/', authMiddleware, validate(CreateDeliveryPointSchema, 'body'), cr
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Ponto encontrado
+ *         description: Delivery point found
  *   put:
  *     tags: [DeliveryPoints]
- *     summary: Atualizar ponto de entrega
+ *     summary: Update delivery point
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -89,10 +89,10 @@ router.post('/', authMiddleware, validate(CreateDeliveryPointSchema, 'body'), cr
  *             $ref: '#/components/schemas/DeliveryPoint'
  *     responses:
  *       200:
- *         description: Ponto atualizado
+ *         description: Delivery point updated
  *   delete:
  *     tags: [DeliveryPoints]
- *     summary: Deletar ponto
+ *     summary: Delete delivery point
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -102,7 +102,7 @@ router.post('/', authMiddleware, validate(CreateDeliveryPointSchema, 'body'), cr
  *         schema: { type: string }
  *     responses:
  *       204:
- *         description: Deletado com sucesso
+ *         description: Deleted successfully
  */
 router.get('/:id', validate(IdSchema, 'params'), getDeliveryPointById);
 router.put(

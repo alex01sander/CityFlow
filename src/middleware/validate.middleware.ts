@@ -33,14 +33,14 @@ export const validate = (schema: ZodSchema, source: ValidationSource = 'body') =
           .join('; ');
         return res.status(400).json({
           success: false,
-          error: { message: `Validação falhou: ${messages}`, code: 'VALIDATION_ERROR' },
+          error: { message: `Validation failed: ${messages}`, code: 'VALIDATION_ERROR' },
         });
       }
 
       // Generic error
       return res.status(500).json({
         success: false,
-        error: { message: 'Erro ao validar dados', code: 'VALIDATION_ERROR' },
+        error: { message: 'Error validating data', code: 'VALIDATION_ERROR' },
       });
     }
   };

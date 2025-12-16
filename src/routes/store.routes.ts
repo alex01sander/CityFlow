@@ -23,7 +23,7 @@ const router = Router();
  * @openapi
  * tags:
  *   - name: Stores
- *     description: Operações CRUD sobre lojas
+ *     description: CRUD operations for stores
  */
 
 /**
@@ -31,7 +31,7 @@ const router = Router();
  * /stores/near:
  *   get:
  *     tags: [Stores]
- *     summary: Encontrar lojas próximas
+ *     summary: Find nearby stores
  *     parameters:
  *       - in: query
  *         name: lng
@@ -44,7 +44,7 @@ const router = Router();
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Lista de lojas próximas
+ *         description: List of nearby stores
  */
 // Rotas geoespaciais (ANTES das rotas por ID)
 router.get('/near', validate(GetStoresNearSchema, 'query'), getStoresNear);
@@ -54,7 +54,7 @@ router.get('/near', validate(GetStoresNearSchema, 'query'), getStoresNear);
  * /stores:
  *   get:
  *     tags: [Stores]
- *     summary: Listar lojas com paginação
+ *     summary: List stores with pagination
  *     parameters:
  *       - in: query
  *         name: page
@@ -64,10 +64,10 @@ router.get('/near', validate(GetStoresNearSchema, 'query'), getStoresNear);
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Lista paginada de lojas
+ *         description: Paginated list of stores
  *   post:
  *     tags: [Stores]
- *     summary: Criar uma nova loja
+ *     summary: Create a new store
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -78,7 +78,7 @@ router.get('/near', validate(GetStoresNearSchema, 'query'), getStoresNear);
  *             $ref: '#/components/schemas/Store'
  *     responses:
  *       201:
- *         description: Loja criada
+ *         description: Store created
  */
 // Rotas de lista e criação
 router.get('/', validate(PaginationSchema, 'query'), getStores);
@@ -89,7 +89,7 @@ router.post('/', authMiddleware, validate(CreateStoreSchema, 'body'), createStor
  * /stores/{id}:
  *   get:
  *     tags: [Stores]
- *     summary: Obter loja por ID
+ *     summary: Get store by ID
  *     parameters:
  *       - in: path
  *         name: id
@@ -97,10 +97,10 @@ router.post('/', authMiddleware, validate(CreateStoreSchema, 'body'), createStor
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Loja encontrada
+ *         description: Store found
  *   put:
  *     tags: [Stores]
- *     summary: Atualizar loja
+ *     summary: Update store
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -115,10 +115,10 @@ router.post('/', authMiddleware, validate(CreateStoreSchema, 'body'), createStor
  *             $ref: '#/components/schemas/Store'
  *     responses:
  *       200:
- *         description: Loja atualizada
+ *         description: Store updated
  *   delete:
  *     tags: [Stores]
- *     summary: Deletar loja
+ *     summary: Delete store
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -128,7 +128,7 @@ router.post('/', authMiddleware, validate(CreateStoreSchema, 'body'), createStor
  *         schema: { type: string }
  *     responses:
  *       204:
- *         description: Deletado com sucesso
+ *         description: Deleted successfully
  */
 // Rotas de operações específicas por ID
 router.get('/:id', validate(IdSchema, 'params'), getStoreById);

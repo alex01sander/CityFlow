@@ -3,7 +3,7 @@ const swaggerDefinition = {
   info: {
     title: 'CityFlow API',
     version: '1.0.0',
-    description: 'API para gerenciamento de lojas, zonas e pontos de entrega (CityFlow)',
+    description: 'API for managing stores, zones, and delivery points (CityFlow)',
   },
   servers: [{ url: 'http://localhost:3000', description: 'Development server' }],
   components: {

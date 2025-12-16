@@ -27,7 +27,7 @@ const router = Router();
  * @openapi
  * tags:
  *   - name: Zones
- *     description: Gerenciamento de zonas de entrega
+ *     description: Delivery zones management
  */
 
 /**
@@ -35,7 +35,7 @@ const router = Router();
  * /zones/contains:
  *   get:
  *     tags: [Zones]
- *     summary: Encontrar zonas que contenham um ponto
+ *     summary: Find zones that contain a point
  *     parameters:
  *       - in: query
  *         name: lng
@@ -45,7 +45,7 @@ const router = Router();
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Zonas que contêm o ponto
+ *         description: Zones that contain the point
  */
 // Rotas geoespaciais e especiais (ANTES das rotas por ID)
 router.get('/contains', validate(GetZonesContainsSchema, 'query'), getZonesContainsPoint);
@@ -54,7 +54,7 @@ router.get('/contains', validate(GetZonesContainsSchema, 'query'), getZonesConta
  * /zones/near:
  *   get:
  *     tags: [Zones]
- *     summary: Encontrar zonas próximas
+ *     summary: Find nearby zones
  *     parameters:
  *       - in: query
  *         name: lng
@@ -67,7 +67,7 @@ router.get('/contains', validate(GetZonesContainsSchema, 'query'), getZonesConta
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Zonas próximas
+ *         description: Nearby zones
  */
 router.get('/near', validate(GetZonesNearSchema, 'query'), getZonesNear);
 
@@ -76,7 +76,7 @@ router.get('/near', validate(GetZonesNearSchema, 'query'), getZonesNear);
  * /zones/{zoneId}/delivery-points:
  *   get:
  *     tags: [Zones]
- *     summary: Listar pontos de entrega dentro da zona
+ *     summary: List delivery points in a zone
  *     parameters:
  *       - in: path
  *         name: zoneId
@@ -84,7 +84,7 @@ router.get('/near', validate(GetZonesNearSchema, 'query'), getZonesNear);
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Pontos de entrega na zona
+ *         description: Delivery points in the zone
  */
 router.get(
   '/:zoneId/delivery-points',
@@ -97,7 +97,7 @@ router.get(
  * /zones:
  *   get:
  *     tags: [Zones]
- *     summary: Listar zonas com paginação
+ *     summary: List zones with pagination
  *     parameters:
  *       - in: query
  *         name: page
@@ -107,10 +107,10 @@ router.get(
  *         schema: { type: number }
  *     responses:
  *       200:
- *         description: Lista paginada de zonas
+ *         description: Paginated list of zones
  *   post:
  *     tags: [Zones]
- *     summary: Criar uma zona
+ *     summary: Create a zone
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -121,7 +121,7 @@ router.get(
  *             $ref: '#/components/schemas/Zone'
  *     responses:
  *       201:
- *         description: Zona criada
+ *         description: Zone created
  */
 // Rotas de lista e criação
 router.get('/', validate(PaginationSchema, 'query'), getZones);
@@ -132,7 +132,7 @@ router.post('/', authMiddleware, validate(CreateZoneSchema, 'body'), createZone)
  * /zones/{id}:
  *   get:
  *     tags: [Zones]
- *     summary: Obter zona por ID
+ *     summary: Get zone by ID
  *     parameters:
  *       - in: path
  *         name: id
@@ -140,10 +140,10 @@ router.post('/', authMiddleware, validate(CreateZoneSchema, 'body'), createZone)
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Zona encontrada
+ *         description: Zone found
  *   put:
  *     tags: [Zones]
- *     summary: Atualizar zona
+ *     summary: Update zone
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -158,10 +158,10 @@ router.post('/', authMiddleware, validate(CreateZoneSchema, 'body'), createZone)
  *             $ref: '#/components/schemas/Zone'
  *     responses:
  *       200:
- *         description: Zona atualizada
+ *         description: Zone updated
  *   delete:
  *     tags: [Zones]
- *     summary: Deletar zona
+ *     summary: Delete zone
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -171,7 +171,7 @@ router.post('/', authMiddleware, validate(CreateZoneSchema, 'body'), createZone)
  *         schema: { type: string }
  *     responses:
  *       204:
- *         description: Deletado com sucesso
+ *         description: Deleted successfully
  */
 // Rotas por ID
 router.get('/:id', validate(IdSchema, 'params'), getZoneById);
